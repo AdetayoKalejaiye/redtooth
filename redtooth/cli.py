@@ -728,9 +728,10 @@ def launch_app(port: int = DEFAULT_PORT) -> None:
         return
     if not load_config().get("phone"):
         # First run: the short setup (name, country, phone) in a terminal window, then carry on.
-        subprocess.run([*desktop.launcher(windowed=False), "setup"], creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
-        if not load_config().get("phone"):
-            desktop.message_box("Redtooth", "Setup wasn't finished. Open Redtooth again to finish it.")
+        cmd = [*desktop.launcher(windowed=False), "setup"]
+        if not desktop.run_in_terminal(cmd, done=lambda: bool(load_config().get("phone"))):
+            how = " ".join(cmd)
+            desktop.message_box("Redtooth", f"Setup wasn't finished. Open Redtooth again, or run this in a terminal:\n\n{how}")
             return
     main(["serve", "--open", "--background", "--port", str(port)])
 
