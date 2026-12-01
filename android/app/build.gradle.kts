@@ -12,12 +12,30 @@ android {
         applicationId = "app.redtooth.android"
         minSdk = 29 // Wi-Fi Aware network specifiers with PSK and port need API 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // The release build passes -PversionCode (always increasing) and -PversionName (from the tag).
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "0.1.0"
         // Directory used until the user sets their own in onboarding.
         // Set with -PredtoothDirectory=https://… (the GitHub build passes your REDTOOTH_DIRECTORY variable).
-        val directory = (project.findProperty("redtoothDirectory") as String?)?.takeIf { it.isNotBlank() } ?: "http://10.0.2.2:8790"
+        val directory = (project.findProperty("redtoothDirectory") as String?)?.takeIf { it.isNotBlank() } ?: "https://redtooth-directory.onrender.com"
         buildConfigField("String", "DEFAULT_DIRECTORY", "\"$directory\"")
+    }
+    // Release signing comes from the environment (CI secrets); the same key must sign every release,
+    // or Android refuses to install an update over the previous version.
+    val keystore = System.getenv("REDTOOTH_KEYSTORE")
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("REDTOOTH_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("REDTOOTH_KEY_ALIAS")
+            keyPassword = System.getenv("REDTOOTH_KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
