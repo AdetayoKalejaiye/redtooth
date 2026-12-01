@@ -93,7 +93,7 @@ h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.035em;marg
 .os{display:flex;align-items:center;gap:12px;font-weight:750;font-size:20px;letter-spacing:-.3px}
 .os svg{width:26px;height:26px;color:var(--muted)}
 .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}
-.tag.beta{background:rgba(255,81,72,.16);color:#ff8a83}
+.tag.soon{background:rgba(255,81,72,.16);color:#ff8a83}
 .note{font-size:14px;color:var(--muted);margin:0}
 .note b{color:var(--text);font-weight:600}
 .cmd{display:flex;align-items:center;gap:8px;min-width:0;background:#08080c;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px;margin-top:12px}
@@ -164,7 +164,7 @@ footer a{color:var(--muted)}
         <a class="btn btn-red" id="heroDl" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-Setup.exe"><svg aria-hidden="true"><use href="#i-dl"/></svg><span id="heroDlText">Download for Windows</span></a>
         <a class="btn btn-ghost" href="#video"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the video</a>
       </div>
-      <p class="fine" id="heroFine">Free · Beta · Windows, Linux and Android</p>
+      <p class="fine" id="heroFine">Free · Windows, Linux and Android · iPhone coming soon</p>
       <div class="video" id="video">
         <video controls preload="metadata" playsinline poster="poster.jpg">
           <source src="redtooth-launch.mp4" type="video/mp4">
@@ -221,21 +221,21 @@ footer a{color:var(--muted)}
       <h2>Get Redtooth.</h2>
       <div class="dl">
         <div class="card main" id="dlWin">
-          <div class="os"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows <span class="tag beta">Beta</span></div>
+          <div class="os"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows</div>
           <p class="note">One installer, about two minutes to set up. Installs for your user only, no admin rights needed.</p>
           <a class="btn btn-red" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-Setup.exe"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download Redtooth-Setup.exe</a>
           <p class="note"><b>Windows will say it protected your PC</b> because the installer isn’t signed yet. Click <b>More info</b>, then <b>Run anyway</b>.</p>
           <p class="note">Then open Redtooth from the Start menu, enter your name and number, and press Enter to use the shared directory. <a href="https://github.com/AdetayoKalejaiye/redtooth/releases">All releases</a></p>
         </div>
         <div class="card" id="dlLinux">
-          <div class="os"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux <span class="tag beta">Beta</span></div>
+          <div class="os"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</div>
           <p class="note" style="margin-top:10px">One file for most 64-bit distributions. Uses BlueZ and PulseAudio or PipeWire, which most desktops already have.</p>
           <a class="btn btn-red" style="margin-top:14px" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-x86_64.AppImage"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download the AppImage</a>
           <div class="cmd"><code>chmod +x Redtooth-x86_64.AppImage &amp;&amp; ./Redtooth-x86_64.AppImage</code><button class="copy" type="button">Copy</button></div>
         </div>
         <div class="card" id="dlAndroid">
-          <div class="os"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android <span class="tag">Preview</span></div>
-          <p class="note" style="margin-top:10px">An early build for Android 10 and newer, not on the Play Store yet. Your phone will ask you to allow installing apps from your browser.</p>
+          <div class="os"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android</div>
+          <p class="note" style="margin-top:10px">For Android 10 and newer. It isn’t on the Play Store yet, so your phone will ask you to allow installing apps from your browser.</p>
           <a class="btn btn-ghost" style="margin-top:14px" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth.apk"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download Redtooth.apk</a>
         </div>
       </div>
@@ -252,8 +252,11 @@ footer a{color:var(--muted)}
           <p class="note" style="margin-top:10px">A demo with a pretend Bluetooth radio and a pretend friend. Transfers are real. With Python installed:</p>
           <div class="cmd"><code>pip install git+https://github.com/AdetayoKalejaiye/redtooth</code><button class="copy" type="button">Copy</button></div>
           <div class="cmd"><code>redtooth demo --open</code><button class="copy" type="button">Copy</button></div>
-          <p class="note" style="margin-top:12px">iPhone: in development.</p>
         </div>
+      </div>
+      <div class="card" id="dlIphone" style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div class="os"><svg aria-hidden="true"><use href="#i-phone"/></svg>iPhone</div>
+        <span class="tag soon">Coming soon</span>
       </div>
     </div>
   </section>
@@ -272,7 +275,7 @@ footer a{color:var(--muted)}
         <details><summary>Is my phone number verified?</summary>
           <p>Not yet. The first person to register a number keeps it, and nobody can register it after that, so set Redtooth up early. Your other computers join with a one-time link code.</p></details>
         <details><summary>Why does Windows warn me about the installer?</summary>
-          <p>The installer isn’t code-signed yet, which costs money and paperwork that a beta doesn’t have. Click More info, then Run anyway. The code is all on GitHub.</p></details>
+          <p>The installer isn’t code-signed yet. Click More info, then Run anyway. The code is all on GitHub.</p></details>
         <details><summary>Is it free?</summary>
           <p>Yes.</p></details>
       </div>
@@ -304,16 +307,16 @@ const ua = navigator.userAgent, R = 'https://github.com/AdetayoKalejaiye/redtoot
 const hero = document.getElementById('heroDl'), heroText = document.getElementById('heroDlText'), fine = document.getElementById('heroFine');
 if (/Android/.test(ua)) {
   hero.href = R + 'Redtooth.apk'; heroText.textContent = 'Download for Android';
-  fine.textContent = 'Free · Early preview for Android 10 and newer · Also on Windows and Linux';
+  fine.textContent = 'Free · For Android 10 and newer · Also on Windows and Linux';
 } else if (/iPhone|iPad/.test(ua)) {
-  hero.href = '#download'; heroText.textContent = 'Get it on your computer';
-  fine.textContent = 'The iPhone app is in development · Windows, Linux and Android available now';
+  hero.href = '#dlIphone'; heroText.textContent = 'iPhone: coming soon';
+  fine.textContent = 'The iPhone app is coming soon · Windows, Linux and Android available now';
 } else if (/Mac/.test(ua)) {
   hero.href = '#dlMac'; heroText.textContent = 'Get it for macOS';
   fine.textContent = 'Free · Installs from the command line on macOS';
 } else if (/Linux|X11/.test(ua) && !/Windows/.test(ua)) {
   hero.href = R + 'Redtooth-x86_64.AppImage'; heroText.textContent = 'Download for Linux';
-  fine.textContent = 'Free · Beta · One AppImage for most distributions';
+  fine.textContent = 'Free · One AppImage for most distributions';
 }
 </script>
 </body>
