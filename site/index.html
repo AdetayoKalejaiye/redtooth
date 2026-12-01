@@ -85,6 +85,9 @@ h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.035em;marg
 
 /* downloads */
 .dl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:44px}
+.dl + .dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dl .card{display:flex;flex-direction:column}
+.dl .card .btn{align-self:flex-start}
 .card{min-width:0}
 .dl .card.main{grid-row:span 2;display:flex;flex-direction:column;gap:18px;background:linear-gradient(180deg,#1a1116,#121219)}
 .os{display:flex;align-items:center;gap:12px;font-weight:750;font-size:20px;letter-spacing:-.3px}
@@ -97,8 +100,6 @@ h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08;letter-spacing:-.035em;marg
 .cmd code{flex:1;min-width:0;font-family:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;font-size:13.5px;color:#e8e8ee;white-space:nowrap;overflow-x:auto;padding:6px 0}
 .copy{min-height:44px;min-width:64px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .copy:hover{background:rgba(255,255,255,.12)}
-.soon{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
-.soon .card{flex:1;min-width:240px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px}
 
 /* faq */
 .faq{margin-top:36px;border-top:1px solid var(--line)}
@@ -135,6 +136,7 @@ footer a{color:var(--muted)}
     <symbol id="i-win" viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor"/></symbol>
     <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10l3 2.5L7 15M12.5 15H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12 3c-2.2 0-3.6 1.9-3.6 4.4 0 1.5.4 2.5-.6 4.1-1.2 1.9-2.6 3.6-2.6 6 0 1.6 1.4 2.5 3.2 2.5 1.2 0 2-.6 3.6-.6s2.4.6 3.6.6c1.8 0 3.2-.9 3.2-2.5 0-2.4-1.4-4.1-2.6-6-1-1.6-.6-2.6-.6-4.1C15.6 4.9 14.2 3 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="10.4" cy="8" r=".9" fill="currentColor"/><circle cx="13.6" cy="8" r=".9" fill="currentColor"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -162,7 +164,7 @@ footer a{color:var(--muted)}
         <a class="btn btn-red" id="heroDl" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-Setup.exe"><svg aria-hidden="true"><use href="#i-dl"/></svg><span id="heroDlText">Download for Windows</span></a>
         <a class="btn btn-ghost" href="#video"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the video</a>
       </div>
-      <p class="fine" id="heroFine">Free · Beta for Windows · macOS and Linux from the command line</p>
+      <p class="fine" id="heroFine">Free · Beta · Windows, Linux and Android</p>
       <div class="video" id="video">
         <video controls preload="metadata" playsinline poster="poster.jpg">
           <source src="redtooth-launch.mp4" type="video/mp4">
@@ -225,22 +227,33 @@ footer a{color:var(--muted)}
           <p class="note"><b>Windows will say it protected your PC</b> because the installer isn’t signed yet. Click <b>More info</b>, then <b>Run anyway</b>.</p>
           <p class="note">Then open Redtooth from the Start menu, enter your name and number, and press Enter to use the shared directory. <a href="https://github.com/AdetayoKalejaiye/redtooth/releases">All releases</a></p>
         </div>
+        <div class="card" id="dlLinux">
+          <div class="os"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux <span class="tag beta">Beta</span></div>
+          <p class="note" style="margin-top:10px">One file for most 64-bit distributions. Uses BlueZ and PulseAudio or PipeWire, which most desktops already have.</p>
+          <a class="btn btn-red" style="margin-top:14px" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-x86_64.AppImage"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download the AppImage</a>
+          <div class="cmd"><code>chmod +x Redtooth-x86_64.AppImage &amp;&amp; ./Redtooth-x86_64.AppImage</code><button class="copy" type="button">Copy</button></div>
+        </div>
+        <div class="card" id="dlAndroid">
+          <div class="os"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android <span class="tag">Preview</span></div>
+          <p class="note" style="margin-top:10px">An early build for Android 10 and newer, not on the Play Store yet. Your phone will ask you to allow installing apps from your browser.</p>
+          <a class="btn btn-ghost" style="margin-top:14px" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth.apk"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download Redtooth.apk</a>
+        </div>
+      </div>
+      <div class="dl" style="margin-top:18px">
         <div class="card" id="dlMac">
-          <div class="os"><svg aria-hidden="true"><use href="#i-term"/></svg>macOS and Linux</div>
+          <div class="os"><svg aria-hidden="true"><use href="#i-term"/></svg>macOS</div>
           <p class="note" style="margin-top:10px">From the command line, with Python 3.11 or newer.</p>
+          <div class="cmd"><code>brew install blueutil switchaudio-osx</code><button class="copy" type="button">Copy</button></div>
           <div class="cmd"><code>pip install git+https://github.com/AdetayoKalejaiye/redtooth</code><button class="copy" type="button">Copy</button></div>
           <div class="cmd"><code>redtooth setup &amp;&amp; redtooth start</code><button class="copy" type="button">Copy</button></div>
-          <p class="note" style="margin-top:12px">macOS also needs <code>brew install blueutil switchaudio-osx</code>.</p>
         </div>
         <div class="card">
           <div class="os"><svg aria-hidden="true"><use href="#i-play"/></svg>Just try it</div>
-          <p class="note" style="margin-top:10px">A demo with a pretend Bluetooth radio and a pretend friend. Transfers are real.</p>
+          <p class="note" style="margin-top:10px">A demo with a pretend Bluetooth radio and a pretend friend. Transfers are real. With Python installed:</p>
+          <div class="cmd"><code>pip install git+https://github.com/AdetayoKalejaiye/redtooth</code><button class="copy" type="button">Copy</button></div>
           <div class="cmd"><code>redtooth demo --open</code><button class="copy" type="button">Copy</button></div>
+          <p class="note" style="margin-top:12px">iPhone: in development.</p>
         </div>
-      </div>
-      <div class="soon">
-        <div class="card"><div class="os"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android</div><span class="tag">In development</span></div>
-        <div class="card"><div class="os"><svg aria-hidden="true"><use href="#i-phone"/></svg>iPhone</div><span class="tag">In development</span></div>
       </div>
     </div>
   </section>
@@ -251,7 +264,7 @@ footer a{color:var(--muted)}
       <h2>Good to know.</h2>
       <div class="faq">
         <details><summary>Does the other person need Redtooth?</summary>
-          <p>To connect to their devices by name or send them files, yes: they mark their devices as theirs and accept what you send. Your own Android phone can receive files over Bluetooth without Redtooth. iPhones can’t receive Bluetooth files at all, so use AirDrop for those.</p></details>
+          <p>To connect to their devices by name or send them files, yes: they mark their devices as theirs and accept what you send. They can be on Windows, Linux or Android. Your own Android phone can receive files over Bluetooth without Redtooth. iPhones can’t receive Bluetooth files at all, so use AirDrop for those.</p></details>
         <details><summary>Do my files go through a server?</summary>
           <p>No. Files go device to device over your Wi-Fi network or Bluetooth, so you need to be near each other or on the same network. Search runs on your computer too; nothing about your files is uploaded.</p></details>
         <details><summary>What does Redtooth store about me?</summary>
@@ -286,13 +299,21 @@ document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', asyn
   catch { b.textContent = 'Select it'; }
   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
 }));
-// On a Mac or Linux, the main button points at the command-line install instead of the .exe
-const ua = navigator.userAgent;
-if (/Mac|Linux|X11/.test(ua) && !/Windows|Android|iPhone|iPad/.test(ua)) {
-  const a = document.getElementById('heroDl');
-  a.href = '#dlMac';
-  document.getElementById('heroDlText').textContent = /Mac/.test(ua) ? 'Get it for macOS' : 'Get it for Linux';
-  document.getElementById('heroFine').textContent = 'Free · Installs from the command line · Windows installer also available';
+// The main button offers the download for this device
+const ua = navigator.userAgent, R = 'https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/';
+const hero = document.getElementById('heroDl'), heroText = document.getElementById('heroDlText'), fine = document.getElementById('heroFine');
+if (/Android/.test(ua)) {
+  hero.href = R + 'Redtooth.apk'; heroText.textContent = 'Download for Android';
+  fine.textContent = 'Free · Early preview for Android 10 and newer · Also on Windows and Linux';
+} else if (/iPhone|iPad/.test(ua)) {
+  hero.href = '#download'; heroText.textContent = 'Get it on your computer';
+  fine.textContent = 'The iPhone app is in development · Windows, Linux and Android available now';
+} else if (/Mac/.test(ua)) {
+  hero.href = '#dlMac'; heroText.textContent = 'Get it for macOS';
+  fine.textContent = 'Free · Installs from the command line on macOS';
+} else if (/Linux|X11/.test(ua) && !/Windows/.test(ua)) {
+  hero.href = R + 'Redtooth-x86_64.AppImage'; heroText.textContent = 'Download for Linux';
+  fine.textContent = 'Free · Beta · One AppImage for most distributions';
 }
 </script>
 </body>
