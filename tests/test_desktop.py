@@ -48,3 +48,37 @@ async def test_panel_device_api(tmp_path):
         assert nav["ok"]
     finally:
         await client.close()
+
+
+def test_first_run_setup_opens_a_terminal_when_started_from_the_desktop(tmp_path, monkeypatch):
+    """Opened from a Linux app menu there's no terminal: setup must open one, then carry on once it's done."""
+    import io
+    import stat
+    import sys
+
+    from redtooth import desktop
+
+    if sys.platform.startswith("win"):
+        return
+    bindir = tmp_path / "bin"; bindir.mkdir()
+    marker = tmp_path / "configured"
+    term = bindir / "xterm"   # a stand-in terminal: runs what it's given (after -e)
+    term.write_text("#!/bin/sh\nshift\n\"$@\"\n")
+    term.chmod(term.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{bindir}:/usr/bin:/bin")
+    monkeypatch.setattr(desktop, "TERMINALS", (("xterm", ["-e"]),))
+    monkeypatch.setattr(sys, "stdin", io.StringIO())          # not a tty, like a desktop launch
+    ok = desktop.run_in_terminal(["/bin/sh", "-c", f"touch {marker}"], done=marker.exists, wait=10)
+    assert ok and marker.exists()
+    # no terminal at all: says so instead of hanging
+    monkeypatch.setattr(desktop, "TERMINALS", (("no-such-terminal", ["-e"]),))
+    assert desktop.run_in_terminal(["true"], done=lambda: False, wait=1) is False
+
+
+def test_appimage_launcher_uses_the_appimage_file(monkeypatch):
+    from redtooth import desktop
+
+    monkeypatch.setattr(desktop, "FROZEN", True)
+    monkeypatch.setattr(desktop.sys, "platform", "linux")
+    monkeypatch.setenv("APPIMAGE", "/home/sam/Apps/Redtooth-x86_64.AppImage")
+    assert desktop.launcher() == ["/home/sam/Apps/Redtooth-x86_64.AppImage"]
