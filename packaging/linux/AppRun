@@ -1,0 +1,5 @@
+#!/bin/sh
+# Redtooth AppImage: no arguments opens the app (setup on first run); anything else is the command line,
+# e.g. ./Redtooth-x86_64.AppImage demo --open
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/lib/redtooth/RedtoothApp" "$@"

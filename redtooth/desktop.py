@@ -35,7 +35,8 @@ def launcher(windowed: bool = True) -> list[str]:
         d = Path(sys.executable).parent
         if sys.platform.startswith("win"):
             return [str(d / ("RedtoothApp.exe" if windowed else "redtooth.exe"))]
-        return [sys.executable]
+        # Inside an AppImage the files live in a temporary mount; the .AppImage file itself is the lasting path.
+        return [os.environ["APPIMAGE"]] if os.environ.get("APPIMAGE") else [sys.executable]
     exe = sys.executable
     if windowed and sys.platform.startswith("win"):
         w = Path(exe).with_name("pythonw.exe")
@@ -95,14 +96,59 @@ def pids_on_port(port: int) -> list[tuple[int, str]]:
 
 
 def message_box(title: str, text: str) -> None:
-    """A visible error even when there's no console (Windows)."""
-    if sys.platform.startswith("win"):
-        try:
-            ctypes.windll.user32.MessageBoxW(None, text, title, 0x10)
-            return
-        except Exception:
-            pass
+    """A visible message even when there's no console (Windows, macOS, Linux desktops)."""
     print(f"{title}: {text}", file=sys.stderr)
+    try:
+        if sys.platform.startswith("win"):
+            ctypes.windll.user32.MessageBoxW(None, text, title, 0x10)
+        elif sys.platform == "darwin":
+            esc = lambda x: x.replace("\\", "\\\\").replace('"', '\\"')
+            subprocess.run(["osascript", "-e", f'display dialog "{esc(text)}" with title "{esc(title)}" buttons {{"OK"}} default button 1'],
+                           timeout=600, capture_output=True)
+        else:
+            for tool, args in (("zenity", ["--info", "--title", title, "--text", text]), ("kdialog", ["--title", title, "--msgbox", text]),
+                               ("notify-send", [title, text])):
+                if shutil.which(tool):
+                    subprocess.run([tool, *args], timeout=600, capture_output=True)
+                    break
+    except Exception:
+        pass
+
+
+TERMINALS = (("x-terminal-emulator", ["-e"]), ("gnome-terminal", ["--"]), ("konsole", ["-e"]), ("xfce4-terminal", ["-x"]),
+             ("kgx", ["--"]), ("mate-terminal", ["-x"]), ("tilix", ["-e"]), ("alacritty", ["-e"]), ("kitty", []), ("xterm", ["-e"]))
+
+
+def run_in_terminal(cmd: list[str], done: Callable[[], bool], wait: float = 900) -> bool:
+    """Runs a command where the person can type (first-run setup), and returns once done() is true.
+
+    Windows gets a console window; a terminal session runs it in place; a Linux or macOS app opened from the
+    desktop has no terminal, so this opens the desktop's terminal app. False if there's nowhere to run it."""
+    if sys.platform.startswith("win"):
+        subprocess.run(cmd, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+        return done()
+    if sys.stdin is not None and sys.stdin.isatty():
+        subprocess.run(cmd)
+        return done()
+    import shlex
+
+    line = " ".join(shlex.quote(c) for c in cmd)
+    if sys.platform == "darwin":
+        script = line.replace("\\", "\\\\").replace('"', '\\"')
+        subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{script}"', "-e", 'tell application "Terminal" to activate'])
+    else:
+        for term, flag in TERMINALS:
+            if shutil.which(term):
+                subprocess.Popen([term, *flag, *cmd])
+                break
+        else:
+            return False
+    end = time.time() + wait   # terminals return before the command finishes, so watch for the result
+    while time.time() < end:
+        if done():
+            return True
+        time.sleep(0.5)
+    return done()
 
 
 def is_running(port: int) -> bool:

@@ -18,5 +18,7 @@ ios/**/.build/
 ios/**/DerivedData/
 
 packaging/redtooth.ico
+packaging/redtooth.png
+AppDir/
 build/
 dist/
