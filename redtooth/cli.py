@@ -212,7 +212,12 @@ async def cmd_serve(args, set_status=None) -> None:
     this = Device(cfg.setdefault("device_id", f"dev_{socket.gethostname()}"), cfg.get("device_name") or socket.gethostname(), cfg.get("device_kind", "laptop"), has_app=True, wifi_direct=agent.bt.wifi_direct)
     agent.this_device_id = this.id
     rx = Receiver(this, Path(cfg.get("inbox", Path.home() / "Downloads")).expanduser(), broker.ask, wire_incoming(agent, contacts))
-    port = await rx.start("0.0.0.0", args.transfer_port)
+    try:
+        port = await rx.start("0.0.0.0", args.transfer_port)
+    except OSError as e:
+        # Something else has the usual port. Any free port works: the directory tells your devices which one.
+        logging.warning("transfer port %s is busy (%s); using another one", args.transfer_port, e)
+        port = await rx.start("0.0.0.0", 0)
     this.endpoints = [Endpoint("lan", ip, port) for ip in lan_addresses()]
     save_config(cfg)
 
@@ -634,6 +639,11 @@ def run_serve(args) -> None:
         print(f"Redtooth is already running: {url}")
         open_panel(url)
         return
+    if not desktop.single_instance(HOME):
+        print("Redtooth is already starting. Opening it once it's ready.", flush=True)
+        if desktop.wait_until_running(args.port):
+            open_panel(url)
+        return
     if state == "other":
         msg = _port_busy_message(args.port)
         if args.background:
@@ -723,6 +733,11 @@ def launch_app(port: int = DEFAULT_PORT) -> None:
     if state == "ours":
         open_panel(url)
         return
+    if not desktop.single_instance(HOME):
+        # Another copy is already starting (or waiting on its first-run setup): let it finish, then open the panel.
+        if desktop.wait_until_running(port):
+            open_panel(url)
+        return
     if state == "other":
         desktop.message_box("Redtooth", _port_busy_message(port))
         return
@@ -752,6 +767,7 @@ def main(argv=None) -> None:
         _log = open(HOME / "redtooth.log", "a", buffering=1, encoding="utf-8")
         sys.stdout = sys.stderr = _log
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("pypdf").setLevel(logging.ERROR)  # font warnings for every odd PDF filled logs with megabytes
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["eval"]:
         from .search_eval.run import run

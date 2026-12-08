@@ -164,7 +164,7 @@ footer a{color:var(--muted)}
         <a class="btn btn-red" id="heroDl" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-Setup.exe"><svg aria-hidden="true"><use href="#i-dl"/></svg><span id="heroDlText">Download for Windows</span></a>
         <a class="btn btn-ghost" href="#video"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the video</a>
       </div>
-      <p class="fine" id="heroFine">Free · Windows, Linux and Android · iPhone coming soon</p>
+      <p class="fine" id="heroFine">Free · Mac, Windows, Linux and Android · iPhone coming soon</p>
       <div class="video" id="video">
         <video controls preload="metadata" playsinline poster="poster.jpg">
           <source src="redtooth-launch.mp4" type="video/mp4">
@@ -242,10 +242,11 @@ footer a{color:var(--muted)}
       <div class="dl" style="margin-top:18px">
         <div class="card" id="dlMac">
           <div class="os"><svg aria-hidden="true"><use href="#i-term"/></svg>macOS</div>
-          <p class="note" style="margin-top:10px">From the command line, with Python 3.11 or newer.</p>
-          <div class="cmd"><code>brew install blueutil switchaudio-osx</code><button class="copy" type="button">Copy</button></div>
-          <div class="cmd"><code>pip install git+https://github.com/AdetayoKalejaiye/redtooth</code><button class="copy" type="button">Copy</button></div>
-          <div class="cmd"><code>redtooth setup &amp;&amp; redtooth start</code><button class="copy" type="button">Copy</button></div>
+          <p class="note" style="margin-top:10px">Open the disk image and drag Redtooth into Applications. It lives in the menu bar.</p>
+          <a class="btn btn-red" style="margin-top:14px" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-macOS-AppleSilicon.dmg"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download for Apple silicon</a>
+          <a class="btn btn-ghost" style="margin-top:10px" href="https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-macOS-Intel.dmg"><svg aria-hidden="true"><use href="#i-dl"/></svg>Download for Intel Macs</a>
+          <p class="note">Not sure which? Apple menu › About This Mac: <b>Chip</b> means Apple silicon, <b>Processor</b> means Intel.</p>
+          <p class="note"><b>The first time, macOS won’t open it</b> because the app isn’t signed with Apple yet. Click <b>Done</b>, then go to System Settings › Privacy &amp; Security and click <b>Open Anyway</b>.</p>
         </div>
         <div class="card">
           <div class="os"><svg aria-hidden="true"><use href="#i-play"/></svg>Just try it</div>
@@ -307,13 +308,13 @@ const ua = navigator.userAgent, R = 'https://github.com/AdetayoKalejaiye/redtoot
 const hero = document.getElementById('heroDl'), heroText = document.getElementById('heroDlText'), fine = document.getElementById('heroFine');
 if (/Android/.test(ua)) {
   hero.href = R + 'Redtooth.apk'; heroText.textContent = 'Download for Android';
-  fine.textContent = 'Free · For Android 10 and newer · Also on Windows and Linux';
+  fine.textContent = 'Free · For Android 10 and newer · Also on Mac, Windows and Linux';
 } else if (/iPhone|iPad/.test(ua)) {
   hero.href = '#dlIphone'; heroText.textContent = 'iPhone: coming soon';
-  fine.textContent = 'The iPhone app is coming soon · Windows, Linux and Android available now';
+  fine.textContent = 'The iPhone app is coming soon · Mac, Windows, Linux and Android available now';
 } else if (/Mac/.test(ua)) {
-  hero.href = '#dlMac'; heroText.textContent = 'Get it for macOS';
-  fine.textContent = 'Free · Installs from the command line on macOS';
+  hero.href = '#dlMac'; heroText.textContent = 'Download for Mac';
+  fine.textContent = 'Free · For Apple silicon and Intel Macs';
 } else if (/Linux|X11/.test(ua) && !/Windows/.test(ua)) {
   hero.href = R + 'Redtooth-x86_64.AppImage'; heroText.textContent = 'Download for Linux';
   fine.textContent = 'Free · One AppImage for most distributions';

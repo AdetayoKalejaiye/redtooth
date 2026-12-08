@@ -137,7 +137,7 @@ def parse(text: str, known_names: Iterable[str] = (), now: Optional[datetime] = 
         if m:
             person = m.group(1)
     if not person:
-        for m in re.finditer(r"\b([a-z][\w\-]*)'s?\b", low):
+        for m in re.finditer(r"\b([a-z][\w\-]*)(?:'s\b|(?<=s)'(?![a-z]))", low):  # Daniel's, James' (not can't)
             cand = m.group(1)
             if cand not in NOT_NAMES and (not names or cand in names or not _find_word(cand, sum(DEVICE_WORDS.values(), []))):
                 person = cand

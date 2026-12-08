@@ -82,6 +82,44 @@ def port_state(port: int) -> str:
         return "free"
 
 
+_instance_lock = None  # held for the life of the process
+
+
+def single_instance(home: Path) -> bool:
+    """True if this is the only Redtooth starting or running for this user (a file lock, released when the
+    process exits, even if it crashes). Opening the app twice quickly used to start two copies that fought
+    over the ports and the model download."""
+    global _instance_lock
+    if _instance_lock is not None:
+        return True
+    home.mkdir(parents=True, exist_ok=True)
+    f = open(home / "instance.lock", "a+")
+    try:
+        if sys.platform.startswith("win"):
+            import msvcrt
+
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return False
+    _instance_lock = f
+    return True
+
+
+def wait_until_running(port: int, seconds: float = 240) -> bool:
+    end = time.time() + seconds
+    while time.time() < end:
+        if port_state(port) == "ours":
+            return True
+        time.sleep(0.5)
+    return False
+
+
 def pids_on_port(port: int) -> list[tuple[int, str]]:
     try:
         import psutil

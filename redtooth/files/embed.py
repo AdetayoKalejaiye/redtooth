@@ -17,6 +17,7 @@ import hashlib
 import zlib
 import logging
 import os
+import time
 import re
 import sys
 import urllib.request
@@ -60,7 +61,7 @@ def download_files(base: str, files: dict[str, str], dest: Path, progress: Optio
             continue
         url = f"{base}/{remote}"
         log.info("Downloading %s", url)
-        tmp = target.with_suffix(target.suffix + ".part")
+        tmp = target.with_suffix(f"{target.suffix}.{os.getpid()}.part")  # per process, so two never share one file
         with urllib.request.urlopen(url, timeout=timeout) as r, open(tmp, "wb") as f:
             total, done = int(r.headers.get("Content-Length") or 0), 0
             while chunk := r.read(1 << 20):
@@ -71,8 +72,23 @@ def download_files(base: str, files: dict[str, str], dest: Path, progress: Optio
         if total and done != total:
             tmp.unlink(missing_ok=True)
             raise IOError(f"{local}: got {done} of {total} bytes")
-        os.replace(tmp, target)
+        _move_into_place(tmp, target)
     return dest
+
+
+def _move_into_place(tmp: Path, target: Path) -> None:
+    """Windows refuses the rename while another program (antivirus, another Redtooth) has a file open: retry,
+    and if someone else already finished the same file, use theirs."""
+    for i in range(10):
+        try:
+            os.replace(tmp, target)
+            return
+        except PermissionError:
+            if target.exists() and target.stat().st_size > 0:
+                tmp.unlink(missing_ok=True)
+                return
+            time.sleep(0.5 * (i + 1))
+    os.replace(tmp, target)
 
 
 def fetch_model(dest: Path = MODEL_DIR, progress: Optional[Callable[[str, int, int], None]] = _print_progress,

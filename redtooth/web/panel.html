@@ -469,7 +469,7 @@ function renderIndexing(st){
   }
 }
 
-function render(){ renderAudio(); renderPeople(); renderSelected(); renderDemo(); renderIndexing(S.indexing); }
+function render(){ renderAudio(); renderPeople(); renderSelected(); renderDemo(); renderChips(); renderIndexing(S.indexing); }
 
 // ---------------------------------------------------------------- settings view
 function showView(name, section){
@@ -695,7 +695,23 @@ if (!SR) $('#mic').classList.add('hidden');
 else $('#mic').onclick = () => { const r = new SR(); r.lang = navigator.language; $('#mic').classList.add('live'); r.onresult = e => { const t = e.results[0][0].transcript; ask(t); }; r.onend = () => $('#mic').classList.remove('live'); r.start(); };
 
 // Suggestions
-$('#chips').innerHTML = ['Connect to my friend Daniel’s headphones','Send Daniel the deck I edited this morning','Find the deck about customer churn','Send it to his laptop instead'].map(t=>`<button class="chip" data-chip="${esc(t)}">${esc(t)}</button>`).join('');
+// The demo has its own examples; for everyone else they come from their own contacts and devices.
+var chipsKey = '';
+function renderChips(){
+  let list;
+  if (S.demo) list = ['Connect to my friend Daniel’s headphones','Send Daniel the deck I edited this morning','Find the deck about customer churn','Send it to his laptop instead'];
+  else {
+    const who = (S.contact_names || [])[0];
+    const dev = (S.audio_devices || []).find(d => d.paired && !d.active);
+    list = [];
+    if (dev) list.push(`Connect to ${dev.label || dev.name}`);
+    if (who) list.push(`Send ${who} the file I edited this morning`);
+    list.push('Find the PDF I downloaded yesterday');
+    if (who) list.push(`Connect to ${who}’s headphones`);
+  }
+  const key = list.join('|'); if (key === chipsKey) return; chipsKey = key;
+  $('#chips').innerHTML = list.map(t=>`<button class="chip" data-chip="${esc(t)}">${esc(t)}</button>`).join('');
+}
 
 // ---------------------------------------------------------------- demo side
 function renderDemo(){

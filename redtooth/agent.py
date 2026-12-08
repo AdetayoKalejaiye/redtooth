@@ -7,6 +7,7 @@ import re
 import difflib
 import logging
 from typing import Any, Optional
+from pathlib import Path
 
 from .bt.base import BluetoothPlatform
 from .contacts import ContactBook, PeopleResolver
@@ -149,10 +150,36 @@ class Agent:
         if not handler:
             if intent.action in ("confirm", "deny", "choose"):
                 return Reply("There's nothing waiting on an answer right now.", ok=False)
-            return Reply("Try “Connect to Daniel's headphones”, “Send Daniel the deck I edited this morning”, or “Find the deck about customer churn”.", ok=False)
+            scope = self._scope_answer(text)
+            if scope:
+                return scope
+            return Reply(self._hint(), ok=False)
         reply = await handler(intent)
         reply.timings.setdefault("total_ms", now_ms() - t0)
         return reply
+
+    def _hint(self) -> str:
+        """Examples built from the person's own contacts, so a new user isn't told about someone called Daniel."""
+        first = next((c.name.split()[0] for c in self.book.contacts if c.name), None)
+        if first:
+            return (f"Try “Send {first} the file I edited this morning”, “Connect to {first}'s headphones”, "
+                    "or “Find the PDF I downloaded yesterday”.")
+        return ("Try “Connect to my headphones” or “Find the PDF I downloaded yesterday”. "
+                "To send files by name, add a contact in Settings.")
+
+    def _scope_answer(self, text: str) -> Optional[Reply]:
+        """“What files do you have access to?” — say which folders Redtooth searches, instead of the generic hint."""
+        low = text.lower()
+        if not (re.search(r"\b(files?|folders?|documents?)\b", low) and re.search(r"\b(access|see|search|look|index|read|know about)", low)):
+            return None
+        st = self.indexer.status if self.indexer is not None else None
+        if not st or not st.roots:
+            return Reply("I search the files on this computer, and nothing leaves it. Ask for one by what's in it or when you used it, like “the PDF I downloaded yesterday”.")
+        home = str(Path.home())
+        where = ", ".join(r.replace(home, "~", 1) for r in st.roots[:6])
+        count = f" ({st.in_scope:,} files)" if st.in_scope else ""
+        return Reply(f"I search {where}{count}, here on this computer; nothing is uploaded. "
+                     "Ask for a file by what's in it or when you used it, like “my resume from May” or “the deck I edited this morning”.")
 
     async def answer(self, question_id: str, option_id: str) -> Reply:
         q = self.ctx.pending
@@ -730,6 +757,7 @@ class Agent:
         people = [p.to_dict() for p in self.people.all_people() if p.has_app or p.nearby][:8]
         return {
             "me": {"name": self.me.name, "phone": self.me.phone},
+            "contact_names": list(dict.fromkeys(c.name.split()[0] for c in self.book.contacts if c.name))[:3],
             "audio_output": {**out.to_dict(), "device": next((d for d in audio.values() if d.get("active")), None)},
             "audio_devices": sorted(audio.values(), key=lambda d: (not d.get("active"), not d.get("connected"), not d.get("paired"), d.get("label", ""))),
             "nearby_devices": nearby,
