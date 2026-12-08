@@ -1,5 +1,5 @@
 # Builds every platform on GitHub's machines. Download the results from the run's "Artifacts" section.
-#   main    → Python tests + the Windows installer (Redtooth-Setup-x.y.z.exe)
+#   main    → Python tests + the Windows installer, the Linux AppImage and the macOS app (.dmg)
 #   android → Kotlin core tests (including live tests against the Python desktop) + an installable debug APK
 #   ios     → Swift core tests on macOS + the iOS app compiled for the simulator (no signing needed)
 # Optional: set a repository variable REDTOOTH_DIRECTORY (Settings › Secrets and variables › Actions › Variables)
@@ -93,6 +93,78 @@ jobs:
           name: Redtooth-Linux-AppImage
           path: dist/Redtooth-x86_64.AppImage
 
+  mac:
+    # The macOS desktop app: Redtooth.app in a .dmg, one for Apple silicon and one for Intel Macs.
+    # Not signed with an Apple Developer ID, so the first open needs System Settings › Privacy & Security › Open Anyway.
+    if: github.ref_name == 'main' || startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            chip: AppleSilicon
+          - runner: macos-15-intel
+            chip: Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]" pyinstaller
+      - name: Tests (informational on macOS)
+        continue-on-error: true
+        run: python -m pytest -q
+      - name: App icon
+        run: python -c "from redtooth.desktop import tray_icon_image as t; t(1024).save('packaging/redtooth.icns')"
+      - name: Package (PyInstaller)
+        working-directory: packaging
+        run: |
+          export REDTOOTH_VERSION=$(python -c "import tomllib;print(tomllib.load(open('../pyproject.toml','rb'))['project']['version'])")
+          pyinstaller redtooth.spec --noconfirm --distpath ../dist --workpath ../build
+      - name: Bluetooth and audio tools (blueutil and SwitchAudioSource, MIT licensed, built from source)
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.0"
+        run: |
+          git clone --depth 1 https://github.com/toy/blueutil.git /tmp/blueutil
+          make -C /tmp/blueutil
+          git clone --depth 1 https://github.com/deweller/switchaudio-osx.git /tmp/sas
+          make -C /tmp/sas || true
+          SAS=$(find /tmp/sas -type f -perm -u+x -name SwitchAudioSource | head -1)
+          if [ -z "$SAS" ]; then
+            clang -O2 -o /tmp/sas/SwitchAudioSource /tmp/sas/main.c /tmp/sas/audio_switch.c \
+              -framework CoreAudio -framework CoreFoundation -framework AudioToolbox -framework CoreServices
+            SAS=/tmp/sas/SwitchAudioSource
+          fi
+          M=dist/Redtooth.app/Contents/MacOS
+          cp /tmp/blueutil/blueutil "$SAS" "$M/"
+          mkdir -p dist/Redtooth.app/Contents/Resources/licenses
+          cp /tmp/blueutil/LICENSE.txt dist/Redtooth.app/Contents/Resources/licenses/blueutil.txt
+          cp /tmp/sas/license.txt dist/Redtooth.app/Contents/Resources/licenses/SwitchAudioSource.txt
+          file "$M/blueutil" "$M/SwitchAudioSource"
+          codesign --force --deep --sign - dist/Redtooth.app   # ad-hoc signature over the finished app
+          codesign --verify --deep --strict dist/Redtooth.app && echo "signature ok"
+      - name: Smoke test the packaged app
+        run: |
+          dist/Redtooth.app/Contents/MacOS/redtooth --help
+          PATH="$PWD/dist/Redtooth.app/Contents/MacOS:$PATH" blueutil --version
+          plutil -p dist/Redtooth.app/Contents/Info.plist
+      - name: Disk image
+        run: |
+          mkdir dmg && cp -R dist/Redtooth.app dmg/ && ln -s /Applications dmg/Applications
+          for i in 1 2 3 4 5; do
+            hdiutil create -volname Redtooth -srcfolder dmg -ov -format UDZO "dist/Redtooth-macOS-${{ matrix.chip }}.dmg" && break
+            sleep 5
+          done
+          ls -la dist/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Redtooth-macOS-${{ matrix.chip }}
+          path: dist/Redtooth-macOS-${{ matrix.chip }}.dmg
+
   android:
     if: github.ref_name == 'android' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -184,8 +256,9 @@ jobs:
   release:
     # A tag like v0.1.0 publishes one GitHub Release with every download. The website links to
     # releases/latest/download/<name>, so the names below must stay the same.
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, linux, android]
+    # Runs even if a Mac build fails, so the other downloads still go out.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.android.result == 'success' }}
+    needs: [windows, linux, android, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -204,5 +277,7 @@ jobs:
             dl/Redtooth-Setup-*.exe
             dl/Redtooth-x86_64.AppImage
             dl/Redtooth.apk
+            dl/Redtooth-macOS-AppleSilicon.dmg
+            dl/Redtooth-macOS-Intel.dmg
           generate_release_notes: ${{ github.event_name != 'release' }}
           prerelease: false   # the site links to releases/latest/download, which skips pre-releases

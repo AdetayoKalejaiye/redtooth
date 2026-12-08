@@ -36,7 +36,10 @@ def launcher(windowed: bool = True) -> list[str]:
         if sys.platform.startswith("win"):
             return [str(d / ("RedtoothApp.exe" if windowed else "redtooth.exe"))]
         # Inside an AppImage the files live in a temporary mount; the .AppImage file itself is the lasting path.
-        return [os.environ["APPIMAGE"]] if os.environ.get("APPIMAGE") else [sys.executable]
+        if os.environ.get("APPIMAGE"):
+            return [os.environ["APPIMAGE"]]
+        exe = d / ("RedtoothApp" if windowed else "redtooth")  # Redtooth.app/Contents/MacOS holds both
+        return [str(exe)] if exe.exists() else [sys.executable]
     exe = sys.executable
     if windowed and sys.platform.startswith("win"):
         w = Path(exe).with_name("pythonw.exe")
@@ -134,8 +137,14 @@ def run_in_terminal(cmd: list[str], done: Callable[[], bool], wait: float = 900)
 
     line = " ".join(shlex.quote(c) for c in cmd)
     if sys.platform == "darwin":
-        script = line.replace("\\", "\\\\").replace('"', '\\"')
-        subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{script}"', "-e", 'tell application "Terminal" to activate'])
+        # A .command file opens in Terminal by itself, so this needs no permission to control Terminal.
+        import tempfile
+
+        fd, script = tempfile.mkstemp(prefix="redtooth-", suffix=".command")
+        with os.fdopen(fd, "w") as f:
+            f.write(f"#!/bin/sh\nclear\n{line}\n")
+        os.chmod(script, 0o755)
+        subprocess.Popen(["open", "-a", "Terminal", script])
     else:
         for term, flag in TERMINALS:
             if shutil.which(term):

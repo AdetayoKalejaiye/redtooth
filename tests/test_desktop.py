@@ -58,7 +58,7 @@ def test_first_run_setup_opens_a_terminal_when_started_from_the_desktop(tmp_path
 
     from redtooth import desktop
 
-    if sys.platform.startswith("win"):
+    if sys.platform.startswith("win") or sys.platform == "darwin":  # macOS: see the .command test below
         return
     bindir = tmp_path / "bin"; bindir.mkdir()
     marker = tmp_path / "configured"
@@ -82,3 +82,34 @@ def test_appimage_launcher_uses_the_appimage_file(monkeypatch):
     monkeypatch.setattr(desktop.sys, "platform", "linux")
     monkeypatch.setenv("APPIMAGE", "/home/sam/Apps/Redtooth-x86_64.AppImage")
     assert desktop.launcher() == ["/home/sam/Apps/Redtooth-x86_64.AppImage"]
+
+
+def test_mac_setup_opens_terminal_with_a_command_file(tmp_path, monkeypatch):
+    """On macOS the setup runs from a .command file that Terminal opens: no permission to control Terminal needed."""
+    import io
+
+    from redtooth import desktop
+
+    opened = []
+    monkeypatch.setattr(desktop.sys, "platform", "darwin")
+    monkeypatch.setattr(desktop.sys, "stdin", io.StringIO())
+    monkeypatch.setattr(desktop.subprocess, "Popen", lambda args, **kw: opened.append(args))
+    monkeypatch.setattr(desktop.time, "sleep", lambda s: None)
+    assert desktop.run_in_terminal(["/Applications/Redtooth.app/Contents/MacOS/redtooth", "setup"], done=lambda: bool(opened), wait=1)
+    assert opened[0][:3] == ["open", "-a", "Terminal"] and opened[0][3].endswith(".command")
+    script = open(opened[0][3]).read()
+    assert "/Applications/Redtooth.app/Contents/MacOS/redtooth setup" in script
+
+
+def test_mac_app_launcher_uses_the_bundled_executables(tmp_path, monkeypatch):
+    from redtooth import desktop
+
+    macos = tmp_path / "Redtooth.app/Contents/MacOS"; macos.mkdir(parents=True)
+    for n in ("RedtoothApp", "redtooth"):
+        (macos / n).write_text("")
+    monkeypatch.setattr(desktop, "FROZEN", True)
+    monkeypatch.setattr(desktop.sys, "platform", "darwin")
+    monkeypatch.setattr(desktop.sys, "executable", str(macos / "RedtoothApp"))
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    assert desktop.launcher(windowed=False) == [str(macos / "redtooth")]
+    assert desktop.launcher(windowed=True) == [str(macos / "RedtoothApp")]

@@ -68,7 +68,8 @@ class MacBluetooth(BluetoothPlatform):
         miss = [t for t in ("blueutil", "SwitchAudioSource") if not shutil.which(t)]
         if not miss:
             return None
-        return f"Some tools aren't installed ({', '.join(miss)}: Bluetooth control and audio switching). Run: brew install blueutil switchaudio-osx"
+        return (f"Some tools aren't installed ({', '.join(miss)}: Bluetooth control and audio switching). "
+                "The Redtooth app includes them; from Python, run: brew install blueutil switchaudio-osx")
 
     def push_file(self, address: str, path: str, progress, cancel) -> None:
         """macOS has no scriptable Bluetooth file sending; hand the file to Apple's Bluetooth File Exchange."""
