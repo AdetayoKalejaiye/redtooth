@@ -10,7 +10,7 @@ Type what you mean, and Redtooth works out the person, the device and the file:
 - **"Send Daniel the deck I edited this morning."** You don't need the file name. Redtooth searches by what's in your files, what you use, and when you edited them. If two files fit, it asks the one question that tells them apart ("the Q4 board update or the sales kickoff?") and remembers your answer.
 - **"Send it to his laptop instead."** It keeps the file and the person and just changes the device.
 
-> Windows, Linux and Android have downloads, macOS runs from Python, and the iPhone app is coming soon. See [Limits](#limits) for what's still rough.
+> Mac, Windows, Linux and Android have downloads, and the iPhone app is coming soon. See [Limits](#limits) for what's still rough.
 
 ## Get it
 
@@ -33,7 +33,14 @@ Run `./Redtooth-x86_64.AppImage demo --open` for the demo, or any other command 
 
 Download **[Redtooth.apk](https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth.apk)** on your phone (Android 10 or newer). It isn't on the Play Store yet, so Android asks you to allow installing apps from your browser.
 
-### macOS (and Linux from source)
+### macOS
+
+1. Download the disk image for your Mac: **[Apple silicon](https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-macOS-AppleSilicon.dmg)** or **[Intel](https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth-macOS-Intel.dmg)**. (Apple menu › About This Mac: "Chip" means Apple silicon, "Processor" means Intel.)
+2. Open it and drag **Redtooth** into **Applications**.
+3. Open Redtooth. The first time, macOS says it can't check the app, because it isn't signed with Apple yet: click **Done**, then go to **System Settings › Privacy & Security** and click **Open Anyway**.
+4. A Terminal window opens for the first-run setup (name, country, phone number). After that Redtooth lives in the menu bar and opens in your browser. Allow Bluetooth when macOS asks.
+
+### From source (any desktop)
 
 Python 3.11 or newer:
 
@@ -43,7 +50,7 @@ redtooth setup
 redtooth start
 ```
 
-- **macOS** also needs `brew install blueutil switchaudio-osx` for Bluetooth and audio switching.
+- **macOS** from source also needs `brew install blueutil switchaudio-osx` for Bluetooth and audio switching (the app includes them).
 
 ### Just try it (no Bluetooth needed)
 
@@ -77,7 +84,7 @@ Useful commands: `redtooth start` / `redtooth stop` (background, with the tray i
 Honest list, so you know what you're getting:
 
 - **Phone numbers aren't verified yet.** The first person to register a number keeps it, and nobody else can register it after that. But until texted codes are turned on, someone could register *your* number before you do, so set Redtooth up early.
-- **The installer isn't signed**, hence the Windows warning above.
+- **The Windows and Mac apps aren't signed**, hence the warnings above.
 - **The shared directory runs on a free plan.** If nobody has used it for a while, the first request can take up to a minute while it wakes up.
 - **The Android app has had less testing on real phones** than Windows. The iPhone app is coming soon.
 - **iOS can't pair Bluetooth devices from an app** (Apple only allows it in Settings), and iPhones can't receive files over Bluetooth.
@@ -152,7 +159,7 @@ A multilingual cross-encoder re-reads the request against the top 20 candidates.
 | Audio checked before saying it moved | Core Audio | SwitchAudioSource | pactl | Android 13+ | Audio route |
 | Send to your own phone without Redtooth on it | Bluetooth (OBEX) | Bluetooth File Exchange | obexd | System Bluetooth share | Not possible; use AirDrop |
 | Search | Full | Full | Full | Keyword + usage + recency | Keyword + usage + recency |
-| Get it | Installer | From Python | AppImage | APK | Coming soon |
+| Get it | Installer | .dmg (unsigned) | AppImage | APK | Coming soon |
 
 ## Development
 
