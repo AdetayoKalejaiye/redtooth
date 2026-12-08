@@ -9,7 +9,9 @@ name: build
 on:
   push:
     branches: [main, android, ios]
-    tags: ["v*"]          # a tag like v0.1.0 also publishes a GitHub Release with the installer
+    tags: ["v*"]          # a tag like v0.1.1 also publishes a GitHub Release with the installer
+  release:
+    types: [published]    # or publish a release on GitHub's website (new tag v…): the files get attached
   workflow_dispatch:
 
 jobs:
@@ -195,10 +197,12 @@ jobs:
       - run: ls -la dl
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name || github.ref_name }}
+          overwrite_files: true
           files: |
             dl/Redtooth-Setup.exe
             dl/Redtooth-Setup-*.exe
             dl/Redtooth-x86_64.AppImage
             dl/Redtooth.apk
-          generate_release_notes: true
+          generate_release_notes: ${{ github.event_name != 'release' }}
           prerelease: false   # the site links to releases/latest/download, which skips pre-releases
