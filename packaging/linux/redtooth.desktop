@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Redtooth
+GenericName=Bluetooth and file sharing
+Comment=Agentic Bluetooth: ask for what you want
+Exec=AppRun
+Icon=redtooth
+Terminal=false
+Categories=Utility;Network;
+Keywords=bluetooth;headphones;speaker;send;files;

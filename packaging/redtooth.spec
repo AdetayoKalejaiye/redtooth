@@ -7,7 +7,7 @@ datas = collect_data_files("redtooth")
 hiddenimports = collect_submodules("redtooth")
 binaries = []
 for pkg in ("onnxruntime", "tokenizers", "pptx", "docx", "pypdf", "reportlab", "sqlite_vec", "aiohttp", "PIL",
-            "pystray", "pycaw", "comtypes", "win11toast", "winrt"):
+            "pystray", "Xlib", "pycaw", "comtypes", "win11toast", "winrt"):
     try:
         d, b, h = collect_all(pkg)
     except Exception:

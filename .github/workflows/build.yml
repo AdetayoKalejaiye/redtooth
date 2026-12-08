@@ -9,11 +9,14 @@ name: build
 on:
   push:
     branches: [main, android, ios]
+    tags: ["v*"]          # a tag like v0.1.1 also publishes a GitHub Release with the installer
+  release:
+    types: [published]    # or publish a release on GitHub's website (new tag v…): the files get attached
   workflow_dispatch:
 
 jobs:
   windows:
-    if: github.ref_name == 'main'
+    if: github.ref_name == 'main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,16 +46,60 @@ jobs:
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           & $iscc "/DAppVersion=$v" packaging\redtooth.iss
+      - name: Stable name for the website's download link
+        shell: pwsh
+        run: Copy-Item (Get-ChildItem dist/Redtooth-Setup-*.exe | Select-Object -First 1).FullName dist/Redtooth-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: Redtooth-Windows-installer
-          path: dist/Redtooth-Setup-*.exe
+          path: dist/Redtooth-Setup*.exe
+
+
+  linux:
+    if: github.ref_name == 'main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04     # older glibc, so the AppImage runs on more distros
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]" pyinstaller
+      - name: Tests
+        run: python -m pytest -q
+      - name: App icon
+        run: |
+          python -c "from redtooth.desktop import tray_icon_image as t; t(256).save('packaging/redtooth.png'); t(256).save('packaging/redtooth.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
+      - name: Package (PyInstaller)
+        working-directory: packaging
+        run: pyinstaller redtooth.spec --noconfirm --distpath ../dist --workpath ../build
+      - name: Smoke test the packaged app
+        run: dist/Redtooth/redtooth --help
+      - name: AppImage
+        run: |
+          mkdir -p AppDir/usr/lib
+          cp -r dist/Redtooth AppDir/usr/lib/redtooth
+          cp packaging/linux/AppRun AppDir/AppRun && chmod +x AppDir/AppRun
+          cp packaging/linux/redtooth.desktop AppDir/redtooth.desktop
+          cp packaging/redtooth.png AppDir/redtooth.png
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir dist/Redtooth-x86_64.AppImage
+          ls -la dist/*.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Redtooth-Linux-AppImage
+          path: dist/Redtooth-x86_64.AppImage
 
   android:
-    if: github.ref_name == 'android'
+    if: github.ref_name == 'android' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ startsWith(github.ref, 'refs/tags/v') && 'android' || github.ref }}   # the Android app lives on the android branch
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -69,12 +116,30 @@ jobs:
         env:
           REDTOOTH_PY: python
         run: gradle -p android :core:test
-      - name: Debug APK
-        run: gradle -p android :app:assembleDebug -PredtoothDirectory="${{ vars.REDTOOTH_DIRECTORY }}"
+      - name: APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          REDTOOTH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          REDTOOTH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          REDTOOTH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ARGS="-PredtoothDirectory=${{ vars.REDTOOTH_DIRECTORY }} -PversionCode=${{ github.run_number }}"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then ARGS="$ARGS -PversionName=${GITHUB_REF_NAME#v}"; fi
+          mkdir -p out
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/redtooth.jks"
+            export REDTOOTH_KEYSTORE="$RUNNER_TEMP/redtooth.jks"
+            gradle -p android :app:assembleRelease $ARGS
+            cp android/app/build/outputs/apk/release/app-release.apk out/Redtooth.apk
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: building a debug APK (people can't update it in place later)."
+            gradle -p android :app:assembleDebug $ARGS
+            cp android/app/build/outputs/apk/debug/app-debug.apk out/Redtooth.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: Redtooth-Android-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: Redtooth-Android-apk
+          path: out/Redtooth.apk
 
   apple:
     if: github.ref_name == 'ios'
@@ -115,3 +180,29 @@ jobs:
         with:
           name: ios-build-log
           path: ios/build.log
+
+  release:
+    # A tag like v0.1.0 publishes one GitHub Release with every download. The website links to
+    # releases/latest/download/<name>, so the names below must stay the same.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          merge-multiple: true
+      - run: ls -la dl
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name || github.ref_name }}
+          overwrite_files: true
+          files: |
+            dl/Redtooth-Setup.exe
+            dl/Redtooth-Setup-*.exe
+            dl/Redtooth-x86_64.AppImage
+            dl/Redtooth.apk
+          generate_release_notes: ${{ github.event_name != 'release' }}
+          prerelease: false   # the site links to releases/latest/download, which skips pre-releases

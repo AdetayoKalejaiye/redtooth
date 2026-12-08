@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "redtooth"
-version = "0.1.0"
+version = "0.1.1"
 description = "Agentic Bluetooth: connect to the devices people mean, find and send files fast."
 requires-python = ">=3.11"
 dependencies = [
@@ -37,6 +37,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-asyncio"]
+# For hosting the shared directory with its data in Postgres (DATABASE_URL), e.g. Render free + Neon.
+server = ["psycopg[binary]>=3.2"]
 # Kept so older install commands still work; everything is in the base install now.
 windows = []
 phone = []
