@@ -10,7 +10,7 @@ Type what you mean, and Redtooth works out the person, the device and the file:
 - **"Send Daniel the deck I edited this morning."** You don't need the file name. Redtooth searches by what's in your files, what you use, and when you edited them. If two files fit, it asks the one question that tells them apart ("the Q4 board update or the sales kickoff?") and remembers your answer.
 - **"Send it to his laptop instead."** It keeps the file and the person and just changes the device.
 
-> **Beta.** Windows and Linux have downloads, Android has an early preview, macOS runs from Python, and the iPhone app isn't out yet. See [Limits](#limits) before you rely on it.
+> Windows, Linux and Android have downloads, macOS runs from Python, and the iPhone app is coming soon. See [Limits](#limits) for what's still rough.
 
 ## Get it
 
@@ -29,9 +29,9 @@ Type what you mean, and Redtooth works out the person, the device and the file:
 
 Run `./Redtooth-x86_64.AppImage demo --open` for the demo, or any other command after the file name.
 
-### Android (preview)
+### Android
 
-Download **[Redtooth.apk](https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth.apk)** on your phone (Android 10 or newer). It isn't on the Play Store yet, so Android asks you to allow installing apps from your browser. This is an early build that hasn't had much testing on real phones yet.
+Download **[Redtooth.apk](https://github.com/AdetayoKalejaiye/redtooth/releases/latest/download/Redtooth.apk)** on your phone (Android 10 or newer). It isn't on the Play Store yet, so Android asks you to allow installing apps from your browser.
 
 ### macOS (and Linux from source)
 
@@ -79,7 +79,7 @@ Honest list, so you know what you're getting:
 - **Phone numbers aren't verified yet.** The first person to register a number keeps it, and nobody else can register it after that. But until texted codes are turned on, someone could register *your* number before you do, so set Redtooth up early.
 - **The installer isn't signed**, hence the Windows warning above.
 - **The shared directory runs on a free plan.** If nobody has used it for a while, the first request can take up to a minute while it wakes up.
-- **The Android app is an early preview** that hasn't had much testing on real phones. The iPhone app is in development.
+- **The Android app has had less testing on real phones** than Windows. The iPhone app is coming soon.
 - **iOS can't pair Bluetooth devices from an app** (Apple only allows it in Settings), and iPhones can't receive files over Bluetooth.
 - Bluetooth support was tested on real Windows hardware. The Linux, macOS and Android Bluetooth code follows each system's documented tools but has had less real-world testing. `redtooth doctor` shows what it sees on your machine; please paste it into an issue if something's off.
 
@@ -152,7 +152,7 @@ A multilingual cross-encoder re-reads the request against the top 20 candidates.
 | Audio checked before saying it moved | Core Audio | SwitchAudioSource | pactl | Android 13+ | Audio route |
 | Send to your own phone without Redtooth on it | Bluetooth (OBEX) | Bluetooth File Exchange | obexd | System Bluetooth share | Not possible; use AirDrop |
 | Search | Full | Full | Full | Keyword + usage + recency | Keyword + usage + recency |
-| Status | **Beta, installer** | From Python | **Beta, AppImage** | Preview, APK | In development |
+| Get it | Installer | From Python | AppImage | APK | Coming soon |
 
 ## Development
 
