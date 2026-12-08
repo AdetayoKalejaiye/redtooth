@@ -201,4 +201,4 @@ jobs:
             dl/Redtooth-x86_64.AppImage
             dl/Redtooth.apk
           generate_release_notes: true
-          prerelease: true
+          prerelease: false   # the site links to releases/latest/download, which skips pre-releases
