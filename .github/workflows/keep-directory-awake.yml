@@ -13,3 +13,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: curl -fsS --max-time 90 "${{ vars.REDTOOTH_DIRECTORY }}/v1/health"
+      - run: curl -fsS --retry 2 --retry-delay 10 --max-time 90 "${{ vars.REDTOOTH_DIRECTORY }}/v1/health"
